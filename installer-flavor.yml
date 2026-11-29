@@ -38,6 +38,8 @@ sources:
   # 0.2.14 — под ядро rc.3: ядро само регистрирует службу mcpManager, и наш повторный
   # `ctx.provide` того же имени ронял apply целиком — маршруты не появлялись, панель
   # получала HTTP 404 на каждый запрос.
+  # Апстрим 0.2.13 не берём: он объявляет точные пиры `0.2.2-rc.5`, и на ядре rc.3
+  # гейт хоста отверг бы плагин целиком. База локальной редакции меняется вместе с ядром.
   - kind: plugin
     from: local
     path: ./packages/dsh-mcp-manager
@@ -46,20 +48,23 @@ sources:
   # plugin whose `bin` entry (`./dist/main.js`) did not exist — the tool started
   # and died with MODULE_NOT_FOUND. The published tarball is the built one, and
   # the exact pin keeps two installs of one build identical.
+  # 5.10.17 — свежая правка линии 5.10: пиры ядра не объявляет (только node),
+  # поэтому гейт хоста её не читает; проверять на живой сборке.
   - kind: plugin
     from: npm
-    spec: "@liustack/modsearch@5.10.12"
-  # v0.30.1 is built for the core line this bundle carries: every host peer is
-  # `^0.2.2-rc.1` and Cordis `^4.0.5` (core 0.2.2-rc.1, Cordis 4.1.0). The old pin
-  # (v0.28.0) names the 0.2.1 line; keeping it after the core bump would leave the
-  # sidebar on APIs the new runtime no longer has.
+    spec: "@liustack/modsearch@5.10.17"
+  # v0.33.0 (коммит ниже): пиры — `^0.2.2-rc.2` и Cordis `^4.1.0`, то есть линия
+  # ядра сборки. Ветка 0.34 пока только в alpha, поэтому не берём.
   - kind: plugin
     from: git
-    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#v0.32.1
+    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#0f4b87c49dc6ae4aef7371be0a78f9d277a7b4e0
   # Pinned by commit (v0.4.15, `@linxin666/dsh-client-ui-skill-explorer` 0.4.15).
   # Its host peer is `>=0.2.2-rc.1` — the same statement as the sidebar above:
   # the release is built against the core line this bundle carries, so it moves
   # together with the core bump and not later.
+  # 0.4.22 (и все следующие) объявляют пир `@deepseek-ai/dsh >=0.2.3-alpha.2`:
+  # на ядре 0.2.2-rc.3 гейт хоста отверг бы плагин целиком и панель навыков
+  # исчезла бы. Обновлять только вместе с ядром линии 0.2.3.
   - kind: plugin
     from: git
     url: https://github.com/zhu1090093659/dsh-web.git#b764700c0d039e10ff3ee60b91ce990222e7a258
@@ -71,12 +76,12 @@ sources:
   # points at a `skills/` directory that does not exist — it installed and
   # activated cleanly, and `skill("archify")` answered "unknown or no longer
   # available", because the skill service listed nothing. The published tarball
-  # is the packed one and the only adapter build upstream ever released: 1.0.0 is
-  # the same skill-only bundle, re-published 2026-10-04, and its tarball was
-  # checked to carry the payload (`skills/archify/**`, `lib/index.js`, LICENSE).
+  # 1.1.0 — the same skill-only bundle, re-published at that time; 1.2.0 keeps
+  # the payload (`skills/archify/**`, `lib/index.js`, LICENSE) and only adds
+  # fixes on top. Пиры ядра не объявляет.
   - kind: plugin
     from: npm
-    spec: "@tt-a1i/archify-dsh@1.1.0"
+    spec: "@tt-a1i/archify-dsh@1.2.0"
   # Наши 1С-плагины. Пин по коммиту, а не `#main`: сборка должна доставать ровно
   # тот код, который в неё попал. 0.9.0 — движок rlm-tools-bsl переехал внутрь этого
   # плагина (бывший отдельный `dsh-rlm-tools-bsl`): автозапуск MCP-сервера анализа
@@ -134,16 +139,14 @@ sources:
     path: dsh-bsl-editor
   # Russian localization for the web UI. Pinned exactly for the same reason as
   # the market above: the offline seed must stay reproducible, and a floating
-  # range would silently change what a release delivers. 0.4.22 is the newest
-  # release and its dsh-settings peer names `>=0.2.2-0 <0.2.3-0`, i.e. the line
-  # this bundle carries. Its Cordis peer stays at `~4.0.4 || ~4.0.5` while the
-  # 0.2.2 runtime carries Cordis 4.1.0 — that peer the host gate does not read,
-  # but the Russian interface is exactly what silently falls back to English when
-  # such a mismatch bites (references/shell-ui-locale.md), so it is checked on a
-  # real first run, not by the manifest.
+  # range would silently change what a release delivers. 0.4.40 объявляет пиры
+  # линии ядра сборки (`>=0.2.2-0 <0.3.0`) и Cordis `~4.1.0` — прежняя 0.4.27
+  # называла только `~4.0.4 || ~4.0.5` при работающем 4.1.0; этот пир гейт хоста
+  # не читает, но русский интерфейс — ровно то, что при таком расхождении
+  # молча откатывается на английский (references/shell-ui-locale.md).
   - kind: plugin
     from: npm
-    spec: "@goodandready/dsh-russian-lang@0.4.27"
+    spec: "@goodandready/dsh-russian-lang@0.4.40"
   # Русские уведомления: наш компонент сборки, а не установка из маркета. Апстрим
   # (@wingsky-1/dsh-notifier 0.2.11, автор тот же, что у mcp-manager и market) отдаёт
   # текст уведомлений и страницу настроек только на китайском и английском, выбора
