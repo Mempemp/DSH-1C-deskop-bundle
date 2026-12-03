@@ -41,8 +41,12 @@ PATH="/c/Windows/System32:$PATH" node apps/desktop/node_modules/pnpm/bin/pnpm.mj
 [разработке](development.md#кэш-загрузок-каталога).
 
 Сборка длится около 13 минут и заканчивается `success: True` в
-`apps/desktop/.desktop-build/packaging-runs/<время>/result.json`. Артефакты — в
-`apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/`.
+`apps/desktop/.desktop-build/packaging-runs/<время>/result.json`. Установщик печатается в
+`apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/`, а **готовые ассеты релиза
+складываются в `D:\dsh-harness\out`** — это единственное место, откуда берутся файлы для
+`gh release` и откуда их забирает пользователь. Копировать туда `.exe`, `.blockmap` и `dsh1c.yml`
+сразу после проверки артефакта; промежуточные каталоги прогона (`dsh`, `runtime`, `package-set`,
+`packed`, `win-unpacked`) после копирования удалять — они занимают больше самого установщика.
 
 ## 3. Проверки до публикации
 
@@ -89,9 +93,9 @@ PATH="/c/Windows/System32:$PATH" node apps/desktop/node_modules/pnpm/bin/pnpm.mj
 ```sh
 git tag 0.2.2-rc.5-1 && git push origin 0.2.2-rc.5-1
 gh release create 0.2.2-rc.5-1 --latest --notes-file docs/releases/0.2.2-rc.5-1.md \
-  D:/.../DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe \
-  D:/.../DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe.blockmap \
-  D:/.../dsh1c.yml
+  D:/dsh-harness/out/DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe \
+  D:/dsh-harness/out/DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe.blockmap \
+  D:/dsh-harness/out/dsh1c.yml
 ```
 
 - Тег — **без** префикса `v`.
