@@ -9124,8 +9124,8 @@ var STEPS = [
   { fromVersion: "0.2.9", targetVersion: "0.2.10", run: tickUpgradeVersion },
   // 0.2.10 → 0.2.11 为空步（rc.1 适配不改变 home 级存储形态）：run 指共享空函数，只推进刻度。
   { fromVersion: "0.2.10", targetVersion: "0.2.11", run: tickUpgradeVersion },
-  // 0.2.11 → 0.2.14 空步（本地补丁：写队列 + mcpManager 服务兼容，home 级存储形态不变）：run 指共享空函数，只推进刻度。
-  { fromVersion: "0.2.11", targetVersion: "0.2.14", run: tickUpgradeVersion }
+  // 0.2.11 → 0.2.15 空步（本地补丁：写队列 + mcpManager 服务兼容，home 级存储形态不变）：run 指共享空函数，只推进刻度。
+  { fromVersion: "0.2.11", targetVersion: "0.2.15", run: tickUpgradeVersion }
 ];
 
 // lib/server/upgrade/impl/version/index.js

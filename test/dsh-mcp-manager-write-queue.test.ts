@@ -294,25 +294,31 @@ describe('dsh-mcp-manager: очередь записи каталога не у�
       from: 'local'
     })
     // Имя не меняем: на нём держатся $DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json,
-    // сид каталога и профили пользователей. Версия своя — 0.2.14, чтобы пересборку
+    // сид каталога и профили пользователей. Версия своя — 0.2.15, чтобы пересборку
     // было видно отдельно от опубликованной 0.2.11.
     const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as {
       name: string
       version: string
+      devDependencies: Record<string, string>
       peerDependencies: Record<string, string>
     }
 
     expect(manifest.name).toBe('@wingsky-1/dsh-mcp-manager')
-    expect(manifest.version).toBe('0.2.14')
+    expect(manifest.version).toBe('0.2.15')
     // Пиры — та линия ядра, с которой едет сборка, и диапазон ОТ неё: точную версию
     // гейт хоста (plugin-compatibility) на следующем rc принимает за «не тот релиз»
-    // и отвергает плагин целиком — панель MCP исчезает. Cordis пинуется точно.
-    expect(manifest.peerDependencies['@deepseek-ai/cordis']).toBe('4.1.0')
+    // и отвергает плагин целиком — панель MCP исчезает.
     expect(manifest.peerDependencies['@deepseek-ai/dsh-tools']).toBe('^0.2.2-rc.1')
+    // Cordis тоже диапазоном: апстрим требовал ровно 4.1.0, и на 4.2 установка встала бы.
+    expect(manifest.peerDependencies['@deepseek-ai/cordis']).toBe('^4.1.0')
+    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('^4.1.0')
+    // `@wingsky-1/dsh-shared` апстрим объявляет, но не импортирует и не публикует:
+    // запись в зависимостях ломала установку из чистого кэша.
+    expect(manifest.devDependencies).not.toHaveProperty('@wingsky-1/dsh-shared')
     const bundle = readFileSync(bundlePath, 'utf8')
     expect(bundle).not.toContain('writeChains')
     // Лестница апгрейда закрывается нашей версией: без этого diagnoseGap на каждом
     // старте плагина предупреждает, что хранилище отстало от версии пакета.
-    expect(bundle).toContain('{ fromVersion: "0.2.11", targetVersion: "0.2.14", run: tickUpgradeVersion }')
+    expect(bundle).toContain('{ fromVersion: "0.2.11", targetVersion: "0.2.15", run: tickUpgradeVersion }')
   })
 })

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Локальная редакция `@wingsky-1/dsh-mcp-manager` 0.2.14: сборочная копия плагина
+// Локальная редакция `@wingsky-1/dsh-mcp-manager` 0.2.15: сборочная копия плагина
 // плюс дельта против опубликованного апстрима 0.2.11.
 //
 // Исходников апстрима у нас нет (он публикуется уже собранным), поэтому генератор
@@ -10,9 +10,9 @@
 // Манифест — единственное место, где мы правим номер: имя
 // `@wingsky-1/dsh-mcp-manager` не меняется (на нём держатся
 // `$DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json`, сид каталога и профили
-// пользователей), а версия у нас своя — 0.2.14, чтобы пересборку можно было
+// пользователей), а версия у нас своя — 0.2.15, чтобы пересборку можно было
 // отличить от опубликованной 0.2.11. Из-за этого в апгрейд-лестницу добавляется
-// пустой шаг 0.2.11 → 0.2.14: последняя ступень апстрима остаётся 0.2.11, и без
+// пустой шаг 0.2.11 → 0.2.15: последняя ступень апстрима остаётся 0.2.11, и без
 // своего шага `diagnoseGap` предупреждал бы при каждом старте плагина, что
 // хранилище отстало от версии пакета.
 //
@@ -29,7 +29,7 @@
 //      внутри цикла. Раньше каждый параллельный вызов держал готовую строку
 //      всего root-каталога, и шторм tools/change превращался в гигабайты.
 //
-// Служба `mcpManager` на ядре 0.2.2-rc.3 (0.2.14):
+// Служба `mcpManager` на ядре линии 0.2.2 (0.2.15):
 //   3. С rc.3 ядро само регистрирует `mcpManager` (свой менеджер MCP:
 //      list/register/restart/probe/watch). Наш повторный `ctx.provide` того же
 //      имени бросал `service "mcpManager" has been registered at <...>`, apply
@@ -55,7 +55,7 @@ export const UPSTREAM = {
 }
 
 /** Версия нашего пакета: та же сборка, но отличимая от опубликованной апстримом. */
-export const LOCAL_VERSION = '0.2.14'
+export const LOCAL_VERSION = '0.2.15'
 
 // Хеш исходного бандла апстрима: дельта применяется только к ровно этим байтам.
 export const UPSTREAM_SHA256 = {
@@ -65,8 +65,8 @@ export const UPSTREAM_SHA256 = {
 // Хеш нашего результата. Пересчитывается генератором; пин держит провенанс:
 // если апстрим подменит содержимое под тем же номером версии, --check это увидит.
 export const PATCHED_SHA256 = {
-  'lib/index.js': '73e76d4c8da46f15cce7f3b38ebca855dd744154af32e1af08362827d744b3d9',
-  'package.json': '051c350979025222020cbce427e080b51a2404e7ae2048e2aad73a4a4f0eb8ac'
+  'lib/index.js': 'e0d241cda99d90c3f0d3fbe0dd6d3105ea071f9639bd48a30711ba1008f38fc6',
+  'package.json': '3196e2aa69669f6cd4250742f60fe2fbb1c6f839370194d120a678ff5d4e2405'
 }
 
 export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -439,9 +439,10 @@ export function applyDeltas(source, deltas = DELTAS) {
 }
 
 /**
- * Манифест: единственное поле, которое мы меняем, — `version`. Правкой текста, а не
- * разбором с `JSON.stringify`: байты остального манифеста обязаны совпасть с
- * опубликованными (порядок ключей, форматирование, экранирование).
+ * Манифест: наш номер версии, диапазонные пиры ядра, пир cordis диапазоном и без
+ * фантомной зависимости. Правкой текста, а не разбором с `JSON.stringify`: байты
+ * остального манифеста обязаны совпасть с опубликованными (порядок ключей,
+ * форматирование, экранирование).
  */
 function setLocalVersion(bytes) {
   const text = bytes.toString('utf8')
@@ -450,7 +451,35 @@ function setLocalVersion(bytes) {
   if (first < 0 || text.indexOf(from, first + from.length) >= 0) {
     throw new Error(`package.json: ожидалось единственное поле version ${UPSTREAM.version}`)
   }
-  return Buffer.from(relaxCorePins(text.replace(from, `"version": "${LOCAL_VERSION}"`)), 'utf8')
+  const versioned = text.replace(from, `"version": "${LOCAL_VERSION}"`)
+  return Buffer.from(dropPhantomDependency(relaxCordisPin(relaxCorePins(versioned))), 'utf8')
+}
+
+/**
+ * Пир cordis: апстрим требует ровно `4.1.0`, из-за чего установка встаёт на
+ * следующем миноре (4.2). Диапазон от той же версии сохраняет текущую сборку и
+ * пускает совместимое обновление.
+ * @param {string} text - Манифест с диапазонными пирами ядра.
+ * @returns {string} Манифест с диапазонным пиром cordis.
+ */
+function relaxCordisPin(text) {
+  const key = '"@deepseek-ai/cordis": '
+  const exact = key + '"4.1.0"'
+  if (!text.includes(exact)) throw new Error('package.json: ожидалось точное требование cordis 4.1.0')
+  return text.split(exact).join(key + '"^4.1.0"')
+}
+
+/**
+ * `@wingsky-1/dsh-shared` апстрим объявляет в зависимостях, но не импортирует и в
+ * registry не публикует: запись ломает установку из чистого кэша. Убираем её вместе
+ * с запятой предыдущей строки, чтобы манифест остался разбираемым.
+ * @param {string} text - Манифест после правки пиров.
+ * @returns {string} Манифест без фантомной зависимости.
+ */
+function dropPhantomDependency(text) {
+  const entry = ',\n    "@wingsky-1/dsh-shared": "0.0.0"'
+  if (!text.includes(entry)) throw new Error('package.json: ожидалась запись @wingsky-1/dsh-shared')
+  return text.replace(entry, '')
 }
 
 /**
