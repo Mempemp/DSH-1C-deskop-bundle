@@ -116,7 +116,7 @@ sources:
   # не касается. В 0.15.16 движок поднят до 0.4.7 вместе с каталогом правил (228).
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#459d7bac92b93f6d760001d19e7a7ddc9dae3d0a
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#16678e6c5da8957eeeee2103389ec5c1100b1315
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -195,12 +195,15 @@ sources:
   # и правила, и MCP-половина (бинарник engram + шим); строку сервера в
   # менеджере ($DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json) плагин добавляет себе сам при первом
   # старте. Пин по коммиту, как у остальных наших.
+  # 0.2.2: разбор противоречий — команда /memory-conflicts, mem_judge и mem_compare (10 инструментов 
+  # вместо 23).
+  # 0.2.1: восемь инструментов в промпте вместо 23 (минус ~4,8 тыс. токенов на запрос).
   # 0.2.0: движок engram 3.7.2 (было 2.2.1). В 3.x `mem_update` требует
   # `expected_project` — шим плагина подставляет его из снимка проекта, а явно
   # названное моделью значение не перебивает. База 2.2.1 открывается без миграции.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/dsh-engram-memory.git#fed7480fa540f1cf1da086cfd5652f493e3953e6
+    url: https://github.com/Mempemp/dsh-engram-memory.git#3ca6f14f76bd2912fd1d83921f601d6aaae769e6
   
   # Git для 1С-редактора (dsh-bsl-editor): без него не работают диффы, индикаторы
   # изменений и кнопки «В индекс» / «Коммит». MinGit — тот же git.exe, что ставит
