@@ -195,9 +195,12 @@ sources:
   # и правила, и MCP-половина (бинарник engram + шим); строку сервера в
   # менеджере ($DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json) плагин добавляет себе сам при первом
   # старте. Пин по коммиту, как у остальных наших.
+  # 0.2.0: движок engram 3.7.2 (было 2.2.1). В 3.x `mem_update` требует
+  # `expected_project` — шим плагина подставляет его из снимка проекта, а явно
+  # названное моделью значение не перебивает. База 2.2.1 открывается без миграции.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/dsh-engram-memory.git#f2f28e9fb126ea44182f3cedc5410fb35ee3f19e
+    url: https://github.com/Mempemp/dsh-engram-memory.git#fed7480fa540f1cf1da086cfd5652f493e3953e6
   
   # Git для 1С-редактора (dsh-bsl-editor): без него не работают диффы, индикаторы
   # изменений и кнопки «В индекс» / «Коммит». MinGit — тот же git.exe, что ставит
