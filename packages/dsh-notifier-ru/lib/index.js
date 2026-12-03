@@ -12090,16 +12090,11 @@ function lastTurnEndOf(agent) {
   }
   return { found: false };
 }
-function isSubagentOf(agent, agents) {
-  if (agent.session.header.origin === "subagent")
+function isSubagentOf(agent) {
+  const header = agent.session.header;
+  if (header.origin === "subagent")
     return true;
-  const parentId = agent.session.header.parentSession;
-  if (parentId === void 0)
-    return false;
-  const parent = agents.lookup(parentId);
-  if (!parent.found)
-    return false;
-  return agents.isOwnedBy(agent.id, parent.agent);
+  return typeof header.delegationDepth === "number" && header.delegationDepth > 0;
 }
 function readTurnKind(reason2) {
   const kind = reason2.kind;
@@ -12110,15 +12105,7 @@ function readTurnKind(reason2) {
 var NOT_INSTALLED = "dsh-notifier: автомат домена events ещё не собран";
 var UNINSTALLED3 = {
   logger: { warn: () => {
-  } },
-  agents: {
-    lookup: () => {
-      throw new Error(NOT_INSTALLED);
-    },
-    isOwnedBy: () => {
-      throw new Error(NOT_INSTALLED);
-    }
-  }
+  } }
 };
 var AgentStateMachine = class {
   installed = false;
@@ -12194,6 +12181,8 @@ var AgentStateMachine = class {
     run2.runningBaseline = baseline.found ? baseline.evidence : void 0;
   }
   settleIdle(agent, run2) {
+    if (!this.installed)
+      throw new Error(NOT_INSTALLED);
     const durationMs = run2.startedAt > 0 ? Date.now() - run2.startedAt : 0;
     run2.runningSeen = false;
     run2.startedAt = 0;
@@ -12208,7 +12197,7 @@ var AgentStateMachine = class {
     const title = sessionTitleOf(agent);
     return {
       ok: true,
-      kind: isSubagentOf(agent, this.deps.agents) ? "subagent-done" : "done",
+      kind: isSubagentOf(agent) ? "subagent-done" : "done",
       taskTitle: title.found ? title.title : void 0,
       durationMs
     };
@@ -12485,7 +12474,7 @@ var EventListener = class {
     if (this.installed)
       throw new Error("dsh-notifier: домен events собирается один раз");
     this.installed = true;
-    agentStates.install({ logger: deps.logger, agents: deps.agents });
+    agentStates.install({ logger: deps.logger });
     const { events: port, pipeline } = deps;
     const readLocale = deps.readLocale ?? (() => "zh");
     this.releases.push(
@@ -14536,7 +14525,11 @@ var STEPS = [
   // 0.2.9 → 0.2.10 为空步 (本版无 notifier 存储形态变化): run 指共享空函数, 只推进刻度.
   { fromVersion: "0.2.9", targetVersion: "0.2.10", run: tickUpgradeVersionSync },
   // 0.2.10 → 0.2.11 为空步 (rc.1 适配不改变 notifier 存储形态): run 指共享空函数, 只推进刻度.
-  { fromVersion: "0.2.10", targetVersion: "0.2.11", run: tickUpgradeVersionSync }
+  { fromVersion: "0.2.10", targetVersion: "0.2.11", run: tickUpgradeVersionSync },
+  // 0.2.11 → 0.2.12 为空步 (rc.3 适配不改变 notifier 存储形态): run 指共享空函数, 只推进刻度.
+  { fromVersion: "0.2.11", targetVersion: "0.2.12", run: tickUpgradeVersionSync },
+  // 0.2.12 → 0.2.13 为空步 (rc.5 适配不改变 notifier 存储形态): run 指共享空函数, 只推进刻度.
+  { fromVersion: "0.2.12", targetVersion: "0.2.13", run: tickUpgradeVersionSync }
 ];
 
 // lib/server/upgrade/impl/version/index.js
@@ -14699,15 +14692,10 @@ function bindHost(ctx) {
         const reason2 = failure instanceof Error ? failure.message : String(failure);
         guard(() => handler({ ...payload, error: reason2 }));
       }, GLOBAL_LISTEN)
-    },
-    // 宿主 agent 注册表: 子代理归属判定的第二个信号.查不到与查得到分开报, 怎么理解是域的事.
-    agents: {
-      lookup: (id) => {
-        const agent = ctx.get("agents", false)?.get(id);
-        return agent === void 0 ? { found: false } : { found: true, agent };
-      },
-      isOwnedBy: (id, owner) => ctx.get("agents", false)?.isOwnedBy(id, owner) === true
     }
+    // 宿主 agent 注册表此前在这里被读成 `agents.isOwnedBy` + `ctx.subagents` 两个归属探针.
+    // isOwnedBy 在 rc.3 起已从宿主服务面消失, ctx.subagents 的树关系要求父 agent 保持活跃; 
+    // 子代理判定改读会话 header 的持久化谱系 (origin / delegationDepth), 组合根不再触碰 agent 注册表.
   };
 }
 async function assemble(host, config, stack) {
@@ -14730,7 +14718,6 @@ async function assemble(host, config, stack) {
   stack.own(releasePipeline);
   installEvents({
     events: host.events,
-    agents: host.agents,
     logger: host.logger,
     pipeline: interface_exports3,
     readLocale: host.readLocale

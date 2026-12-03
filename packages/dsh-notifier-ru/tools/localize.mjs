@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Сборка русской редакции плагина уведомлений из апстрим-пакета.
 //
-// Генератор берёт опубликованный `@wingsky-1/dsh-notifier@0.2.11` (исходников
+// Генератор берёт опубликованный `@wingsky-1/dsh-notifier@0.2.13` (исходников
 // апстрима у нас нет: плагин публикуется уже собранным), проверяет его файлы по
 // хешам из этой таблицы, применяет русские тексты из `host-texts.mjs` и словарь
 // интерфейса из `ui-ru.json`, дельты `deep-link.mjs`, `banner.mjs` и
@@ -26,13 +26,13 @@ import { SINGLE_TOAST_DELTAS } from './single-toast.mjs'
 
 export const UPSTREAM = {
   name: '@wingsky-1/dsh-notifier',
-  version: '0.2.11',
-  integrity: 'sha512-kd/0tjgnXODr0zLh1NfF84P44s/OtCaWyzP+Cx9tlYYFo19Nsierwie0+vuh6vDB7PF2s8nWh442NXbduYx6Lg=='
+  version: '0.2.13',
+  integrity: 'sha512-2mFYULR9mZSmotamZaux2fweN2VDJO8uAfJgfrMYitvdCipBiaAnUOpU6Yq77aLteTT6TwVMiQINiAAvKVzI5Q=='
 }
 
 // Хеши исходных файлов апстрима: генерация обязана идти из ровно этих байтов.
 export const UPSTREAM_SHA256 = {
-  'lib/index.js': '7f8aed2bdfea1ea46ac1c94b6775b934dc1801f0fc06cce8f3ab4c92bb5d5a90',
+  'lib/index.js': '11a78f785797c457765f5ae8d43ed566b6ed5c5cb6c15456590c318fde743685',
   'lib/client.js': '320c6d6f13c8b82b5c9ae746aaa8194bb0d2e2ee7b05f1a4620de340a7aeb359',
   'lib/server/channels/impl/system/toast.ps1': '2e9a8adc100599fd80537a73c23990e2adac3ee8c3d379ce9220064f55e83d6e',
   'lib/THIRD-PARTY-LICENSES': '7631be7cfcd922e26b7e5fa653b75a75f7a7ecd75c18e601281f6b64eae78ac9'
