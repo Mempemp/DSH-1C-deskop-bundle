@@ -70,7 +70,7 @@ PATH="/c/Windows/System32:$PATH" node apps/desktop/node_modules/pnpm/bin/pnpm.mj
 
 | файл | версия | читатель |
 | --- | --- | --- |
-| `dsh1c.yml` | настоящая (`0.2.2-rc.3-N`) | текущая линия (канал `dsh1c`) |
+| `dsh1c.yml` | настоящая (`0.2.2-rc.5-N`) | текущая линия (канал `dsh1c`) |
 
 `latest.yml` (мост линии `0.11.0-N`) **больше не публикуется**: сборок `0.11.x` в обращении не
 осталось, а лишний манифест — ещё одна пара «путь плюс `sha512`», которую нужно держать в
@@ -87,10 +87,10 @@ PATH="/c/Windows/System32:$PATH" node apps/desktop/node_modules/pnpm/bin/pnpm.mj
 собирается и работает, но повторить его из GitHub уже нельзя.
 
 ```sh
-git tag 0.2.2-rc.3-3 && git push origin 0.2.2-rc.3-3
-gh release create 0.2.2-rc.3-3 --latest --notes-file docs/releases/0.2.2-rc.3-3.md \
-  D:/.../DSH-1C-Setup-0.2.2-rc.3-3-win-x64-unsigned.exe \
-  D:/.../DSH-1C-Setup-0.2.2-rc.3-3-win-x64-unsigned.exe.blockmap \
+git tag 0.2.2-rc.5-1 && git push origin 0.2.2-rc.5-1
+gh release create 0.2.2-rc.5-1 --latest --notes-file docs/releases/0.2.2-rc.5-1.md \
+  D:/.../DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe \
+  D:/.../DSH-1C-Setup-0.2.2-rc.5-1-win-x64-unsigned.exe.blockmap \
   D:/.../dsh1c.yml
 ```
 

@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.2.2-rc.3-3
+version: 0.2.2-rc.5-1
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -58,16 +58,16 @@ sources:
   - kind: plugin
     from: git
     url: https://github.com/omdsh-dev/DSH-better-sidebar.git#0f4b87c49dc6ae4aef7371be0a78f9d277a7b4e0
-  # Pinned by commit (v0.4.15, `@linxin666/dsh-client-ui-skill-explorer` 0.4.15).
-  # Its host peer is `>=0.2.2-rc.1` — the same statement as the sidebar above:
-  # the release is built against the core line this bundle carries, so it moves
-  # together with the core bump and not later.
+  # Pinned by commit (v0.4.21, `@linxin666/dsh-client-ui-skill-explorer` 0.4.21;
+  # было 0.4.16). Its host peer is `>=0.2.2-rc.3` — the same statement as the
+  # sidebar above: the release is built against the core line this bundle carries,
+  # so it moves together with the core bump and not later.
   # 0.4.22 (и все следующие) объявляют пир `@deepseek-ai/dsh >=0.2.3-alpha.2`:
   # на ядре 0.2.2-rc.3 гейт хоста отверг бы плагин целиком и панель навыков
   # исчезла бы. Обновлять только вместе с ядром линии 0.2.3.
   - kind: plugin
     from: git
-    url: https://github.com/zhu1090093659/dsh-web.git#b764700c0d039e10ff3ee60b91ce990222e7a258
+    url: https://github.com/zhu1090093659/dsh-web.git#269159f4112c5628180475286f02dd9c40dc2963
     path: packages/dsh-skill-explorer
   # From npm, not from the git tree, for the same reason as modsearch below:
   # `integrations/deepseek-harness/skills` is in that directory's .gitignore and
@@ -133,9 +133,11 @@ sources:
   # v0.9.6: языковой сервер вырезан целиком (F12 идёт по модели метаданных, Java на машине
   # не нужна), прицел дерева сравнивает пути в одной форме и ставит строку по центру,
   # контекстное меню сокращено, подсказки над кодом оформлены как сообщения DSH.
+  # v0.10.1: вкладки как в VS Code, хлебные крошки и панель просмотра под крошками;
+  # пиры и роуты те же (проверено на 0.10.1 — `^0.1.0-rc.6 || ^0.2.0-rc.1`).
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#b9b18dd81b9b5ca93867d775b1b81d02f6003f9f
+    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#b2cc4e40e7798c3a3cd2204bfe5ee4b6ce08d53d
     path: dsh-bsl-editor
   # Russian localization for the web UI. Pinned exactly for the same reason as
   # the market above: the offline seed must stay reproducible, and a floating
@@ -207,18 +209,22 @@ sources:
     from: remote
     id: git
     name: git
-    version: 2.56.1
-    url: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/MinGit-2.56.1-busybox-64-bit.zip
+    version: 2.56.1.windows.2
+    url: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-busybox-64-bit.zip
   # Анализатор кода для «1С: Анализ кода». Один файл, не архив: раскатка кладёт его в
   # $DSH_HOME/bsl-analyzer/bsl-analyzer-app-windows-amd64.exe, плагин проверяет sha256
   # и берёт оттуда — вместо прежней кнопки «Скачать» на 76 МБ. Версия закреплена:
   # набор правил в плагине — снимок именно этого движка.
+  # 0.4.3, а не новее: dsh-1c-project-properties пинит движок у себя (0.4.3,
+  # sha256 de41a2d1…, 79 462 912 байт) и файл с другим хешем отвергает, после чего
+  # анализатор докачивается из сети. Поднимать вместе с выпуском плагина
+  # (пин движка + переснимок набора правил и пресета).
   - kind: tool
     from: remote
     id: bsl-analyzer
     name: bsl-analyzer
-    version: 0.4.6
-    url: https://github.com/itrous/bsl-analyzer/releases/download/v0.4.6/bsl-analyzer-app-windows-amd64.exe
+    version: 0.4.3
+    url: https://github.com/itrous/bsl-analyzer/releases/download/v0.4.3/bsl-analyzer-app-windows-amd64.exe
 
   # uv ставит Python-инструменты при первой раскатке каталога. Нужен потому, что часть
   # возможностей 1С — Python-пакеты, а не бинарники: у rlm-bsl-index (индекс кода) отдельного
@@ -226,23 +232,24 @@ sources:
   # была делом установщика, а не плагина в момент клика пользователя. Сеть нужна один раз:
   # uv скачивает управляемый Python и колёса пакета, дальше всё лежит в доме.
   # Проверка после установки: $DSH_HOME/rlm-tools-bsl/bin/rlm-bsl-index.exe
+  # 0.13.12 (было 0.13.8) закрывает GHSA-vjvj-3m3f-fgmm; с 0.13.10 управляемый
+  # Python несёт SQLite 3.54.1, поэтому поднимать только парой с rlm-tools-bsl 1.53.0.
   - kind: tool
     from: remote
     id: uv
     name: uv
-    version: 0.13.8
-    url: https://github.com/astral-sh/uv/releases/download/0.13.8/uv-x86_64-pc-windows-msvc.zip
+    version: 0.13.12
+    url: https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip
   # Ставится тем же uv в $DSH_HOME/rlm-tools-bsl/{tool,bin,python} — ровно туда, где плагин
   # dsh-rlm-tools-bsl ищет команду индекса, поэтому сам он уже ничего не докачивает.
-  # 1.51.0 — контракт MCP тот же (шесть инструментов, `tools/list` совпадает с 1.47.0
-  # побайтно; `--transport/--host/--port` и `RLM_CONFIG_FILE`/`RLM_INDEX_DIR` на месте).
-  # Схема индекса v19: индекс v18 читается и отдаёт `index info` как раньше, таблицы v19
-  # появляются только после перестройки — поэтому смена пина не требует переустановки
-  # окружения у пользователя.
+  # 1.53.0 (было 1.51.0) — шесть MCP-инструментов и их схемы те же, `tools/list` сверен по
+  # колесу; 1.53.0 чинит `find_callers*` на SQLite 3.54.1, который приезжает с uv ≥ 0.13.10
+  # (см. строку uv выше) — пара обязана двигаться вместе. Схема индекса v19: индекс v18
+  # читается и отдаёт `index info` как раньше, поэтому смена пина не требует перестройки.
   - kind: python
     from: pypi
     id: rlm-tools-bsl
     name: rlm-tools-bsl
     spec: rlm-tools-bsl
-    version: 1.51.0
+    version: 1.53.0
     bin: rlm-bsl-index
