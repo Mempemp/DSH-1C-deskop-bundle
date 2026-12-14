@@ -109,7 +109,7 @@ describe('dsh-notifier-ru: русская редакция плагина уве
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/)
     expect(manifest.exports['.']).toBe('./lib/index.js')
     expect(manifest.exports['./client']).toBe('./lib/client.js')
-    expect(manifest.peerDependencies['@deepseek-ai/dsh-settings']).toBe('^0.2.2-rc.1')
+    expect(manifest.peerDependencies['@deepseek-ai/dsh-settings']).toBe('>=0.2.2-rc.1 <0.4.0-0')
     // Точная версия в пире объявляет совместимость ровно с одной сборкой ядра:
     // на 0.2.1 с cordis 4.0.5 такая запись врёт о нём и о нас.
     expect(manifest.peerDependencies['@deepseek-ai/cordis']).toMatch(/^\^/)

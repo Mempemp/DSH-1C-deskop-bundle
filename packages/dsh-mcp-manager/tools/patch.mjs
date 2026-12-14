@@ -55,7 +55,7 @@ export const UPSTREAM = {
 }
 
 /** Версия нашего пакета: та же сборка, но отличимая от опубликованной апстримом. */
-export const LOCAL_VERSION = '0.2.15'
+export const LOCAL_VERSION = '0.2.16'
 
 // Хеш исходного бандла апстрима: дельта применяется только к ровно этим байтам.
 export const UPSTREAM_SHA256 = {
@@ -65,8 +65,8 @@ export const UPSTREAM_SHA256 = {
 // Хеш нашего результата. Пересчитывается генератором; пин держит провенанс:
 // если апстрим подменит содержимое под тем же номером версии, --check это увидит.
 export const PATCHED_SHA256 = {
-  'lib/index.js': 'e0d241cda99d90c3f0d3fbe0dd6d3105ea071f9639bd48a30711ba1008f38fc6',
-  'package.json': '3196e2aa69669f6cd4250742f60fe2fbb1c6f839370194d120a678ff5d4e2405'
+  'lib/index.js': '64ca99be662dac474ea38b03dedd31c77dc5ac3ba45dae66d1051a51bc009858',
+  'package.json': '55073e503414724fd3735c72f0131d2d4c7de7ea2cc4de686b89d3e7ffbddca1'
 }
 
 export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -494,7 +494,7 @@ function dropPhantomDependency(text) {
 function relaxCorePins(text) {
   return text.replace(
     /("(@deepseek-ai\/dsh-[a-z-]+)":\s*")(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(")/gu,
-    (_match, head, _name, version, tail) => `${head}^${version}${tail}`,
+    (_match, head, _name, version, tail) => `${head}>=${version} <0.4.0-0${tail}`,
   )
 }
 
@@ -587,7 +587,7 @@ export async function generate(upstream, outDir) {
     const result = rewrite(bytes)
     const pin = PATCHED_SHA256[file]
     if (pin !== undefined && sha256(result) !== pin) {
-      throw new Error(`${file}: результат дельты не совпал с PATCHED_SHA256 (${sha256(result)})`)
+      throw new Error(`${file}: результат дельты не совпал с PATCHED_SHA256: получено ${sha256(result)}`)
     }
     await writeFile(path.join(outDir, file), result)
     written.push(file)

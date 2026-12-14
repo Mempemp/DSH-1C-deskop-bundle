@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.2.2-rc.5-1
+version: 0.3.0-rc.1-1
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -58,7 +58,7 @@ sources:
   # ядра сборки. Ветка 0.34 пока только в alpha, поэтому не берём.
   - kind: plugin
     from: git
-    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#0f4b87c49dc6ae4aef7371be0a78f9d277a7b4e0
+    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#4306b053bee98a5e6c5ea6285a4d697adea4f28d
   # Pinned by commit (v0.4.21, `@linxin666/dsh-client-ui-skill-explorer` 0.4.21;
   # было 0.4.16). Its host peer is `>=0.2.2-rc.3` — the same statement as the
   # sidebar above: the release is built against the core line this bundle carries,
@@ -68,7 +68,7 @@ sources:
   # исчезла бы. Обновлять только вместе с ядром линии 0.2.3.
   - kind: plugin
     from: git
-    url: https://github.com/zhu1090093659/dsh-web.git#269159f4112c5628180475286f02dd9c40dc2963
+    url: https://github.com/zhu1090093659/dsh-web.git#20e027690674fe3aa8526da060dcd77600db4e83
     path: packages/dsh-skill-explorer
   # From npm, not from the git tree, for the same reason as modsearch below:
   # `integrations/deepseek-harness/skills` is in that directory's .gitignore and
@@ -114,9 +114,13 @@ sources:
   # 0.15.15: пир cordis — диапазон `^4.1.0` вместо `^4.0.1`, мёртвый пир `cordis`
   # (имя без scope) убран; на ядро пиров у плагина нет, поэтому rc.3 → rc.5 его
   # не касается. В 0.15.16 движок поднят до 0.4.7 вместе с каталогом правил (228).
+  # 0.15.19: сервер справки получает источники имён конфигурации из выгрузки проекта —
+  # validate_module по `path` больше не отказывает, по `source` не отвечает «valid» без
+  # проверки имён; индекс имён собирается сам и пересобирается, когда выгрузка новее
+  # базы; правила в проектах обновляются после старта плагина.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#16678e6c5da8957eeeee2103389ec5c1100b1315
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#ef24e04fa1ad1b52f511a7d1a6a5e59a5baa40f1
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -141,7 +145,7 @@ sources:
   # пиры и роуты те же (проверено на 0.10.1 — `^0.1.0-rc.6 || ^0.2.0-rc.1`).
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#b2cc4e40e7798c3a3cd2204bfe5ee4b6ce08d53d
+    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#25e6f06717d5ac4feb0d23998e4c8a97b35e3c88
     path: dsh-bsl-editor
   # Russian localization for the web UI. Pinned exactly for the same reason as
   # the market above: the offline seed must stay reproducible, and a floating
@@ -152,7 +156,7 @@ sources:
   # молча откатывается на английский (references/shell-ui-locale.md).
   - kind: plugin
     from: npm
-    spec: "@goodandready/dsh-russian-lang@0.4.40"
+    spec: "@goodandready/dsh-russian-lang@0.4.51"
   # Русские уведомления: наш компонент сборки, а не установка из маркета. Апстрим
   # (@wingsky-1/dsh-notifier 0.2.11, автор тот же, что у mcp-manager и market) отдаёт
   # текст уведомлений и страницу настроек только на китайском и английском, выбора
@@ -205,7 +209,33 @@ sources:
   - kind: plugin
     from: git
     url: https://github.com/Mempemp/dsh-engram-memory.git#267eb93a21ce60407a4ffb5a2a9459ad809af803
-  
+
+  # Редактура русского текста: навык humanizer-ru (MIT, Ilya Utov) с каталогом
+  # оборотов, сканером и режимами правки. Ставится своим бандлом из npm: в пакете
+  # лежит `dsh.bundle` и cordis.patch.yml, который монтирует отдельный экземпляр
+  # dsh-skill-filesystem на папку `skills/` пакета. Копии навыка в доме нет,
+  # обновление приезжает сменой пина, а не перезаписью папки.
+  # Версия точная и та же, что у сканера ниже: текст скилла и правила сканера
+  # выходят одним релизом апстрима.
+  - kind: plugin
+    from: npm
+    spec: "humanizer-ru@3.34.0"
+
+  # Расходы и лимиты: стоимость ответа, итоги за день и месяц, балансы провайдеров
+  # и остатки Coding Plan — своей панелью в окне (MIT, Han-1413141). Данные и
+  # настройки лежат в $DSH_HOME/storages/cost-meter/ledger.json; плагин создаёт их
+  # сам при первом запуске.
+  # `transform` — наш пресет вкладки Display при первой установке: у кого ledger
+  # ещё нет, тот получает компактный вид (без бейджа у ответа и полосы под вводом,
+  # боковая панель значками, порядок «сегодня/баланс/пик»). Кто плагин уже
+  # настраивал, остаётся при своём: правится только ветка «конфига нет», поэтому
+  # смена пресета не трогает чужие профили. Скрипт сверяет имя и версию пакета и
+  # обязан упасть, если апстрим поменял якорь в lib/store.js.
+  - kind: plugin
+    from: npm
+    spec: "dsh-cost-meter@1.9.113"
+    transform: packages/dsh-cost-meter-preset/apply.mjs
+
   # Git для 1С-редактора (dsh-bsl-editor): без него не работают диффы, индикаторы
   # изменений и кнопки «В индекс» / «Коммит». MinGit — тот же git.exe, что ставит
   # Git for Windows, но без графического интерфейса, Git Bash, Perl, справки и
@@ -264,3 +294,18 @@ sources:
     spec: rlm-tools-bsl
     version: 1.53.0
     bin: rlm-bsl-index
+  # Сканер навыка humanizer-ru: тот же код, что лежит в скилле (scripts/scan.py),
+  # но пакетом и без Python в системе. Ставится комплектным uv в
+  # $DSH_HOME/humanizer-ru/{tool,bin,python}, откуда навык берёт балл чистоты.
+  # Второй эффект — кэш uv: запасной путь из текста скилла (`uvx ru-humanizer`)
+  # после этой установки работает офлайн, без обращения к индексу.
+  # Версия обязана совпадать со скиллом выше: правила сканера и текст скилла
+  # выходят одним релизом, расхождение даёт подсказки к оборотам, которых
+  # сканер уже не ловит (или наоборот).
+  - kind: python
+    from: pypi
+    id: humanizer-ru
+    name: ru-humanizer
+    spec: ru-humanizer
+    version: 3.34.0
+    bin: ru-humanizer
