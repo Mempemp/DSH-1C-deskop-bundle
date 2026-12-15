@@ -15,35 +15,27 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-1
+version: 0.3.0-rc.1-2
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
 # dsh-1c-project-properties, второй apply падает и теряет свои маршруты (/1cprops/*).
 retired:
   - dsh-rlm-tools-bsl
+  # Наш форк менеджера MCP: в 0.3 у ядра свой менеджер и своя вкладка коннекторов.
+  # Строки серверов из его mcp.json переносит десктоп при запуске, а сам пакет
+  # удаляется из профиля, чтобы не спорить с ядром за mcpManager и не падать
+  # на убранном ctx.tools.schemas().
+  - '@wingsky-1/dsh-mcp-manager'
 sources:
-  # Локальная редакция (packages/dsh-mcp-manager), а не установка из git/npm: апстрим
-  # держит нагрузку каждого ждущего вызова записи каталога инструментов, и на машине с
-  # несколькими MCP-серверами хост умирает по OOM (issue #3 в нашем репозитории).
-  # Сборка — `node packages/dsh-mcp-manager/tools/patch.mjs` поверх опубликованного
-  # @wingsky-1/dsh-mcp-manager@0.2.11 с проверкой контрольной суммы архива и бандла;
-  # наш номер 0.2.15 (свой счётчик правок поверх базовой версии апстрима). Пиры ядра
-  # в нашем пакете — диапазон `^0.2.2-rc.1`, а не точная версия из тарбола апстрима:
-  # на следующем rc хост иначе отвергает плагин, и панель MCP у пользователя исчезает.
-  # Имя не меняем: на нём держатся $DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json, сид
-  # каталога и профили пользователей. База 0.2.11 объявляет пиры 0.2.2-rc.1 — это и есть
-  # ядро сборки; у прежней 0.2.10 пиры были точной версией 0.2.1-rc.2, и на новой линии
-  # гейт хоста отверг бы плагин целиком, а панель MCP просто исчезла бы.
-  # 0.2.15 — под ядро rc.5: службу mcpManager ядро регистрирует само (с rc.3), и наш повторный
-  # `ctx.provide` того же имени ронял apply целиком — маршруты не появлялись, панель
-  # получала HTTP 404 на каждый запрос.
-  # Апстрим 0.2.13 не берём по другим причинам: он переименовал службу в `wsMcpManager`,
-  # а плагин параметров проекта инжектит `mcpManager` — серверы 1С пропали бы из панели;
-  # дефект issue #3 (общая очередь записи на все ждущие вызовы) в нём тоже не исправлен.
+  # Вкладка «Коннекторы» на странице «Плагины» из ядра 0.3: официальные коннекторы
+  # и свои MCP-серверы (добавить/править/выключить) через нативный менеджер.
+  # Экспериментальный бандл ядра, поэтому в web-app по умолчанию не входит — привозим
+  # его в каталоге, чтобы вкладка была в установке по умолчанию. Версия совпадает с
+  # ядром 0.3.0-rc.1.
   - kind: plugin
-    from: local
-    path: ./packages/dsh-mcp-manager
+    from: npm
+    spec: "@deepseek-ai/dsh-client-ui-connectors@0.3.0-rc.1"
   # Web search for the model. From npm rather than from the git tree: `./dist` is
   # a build artifact the repository does not commit, so packing #main produced a
   # plugin whose `bin` entry (`./dist/main.js`) did not exist — the tool started
@@ -183,11 +175,10 @@ sources:
     url: https://github.com/hermes-ai-2026/dsh-browser-agent.git#6445c687d9404fb7af55f22813ef426903c4583b
   # Public 1C knowledge MCP (v8std): platform documentation search, БСП / SSL and
   # standards. `from: remote` because there is nothing to vendor — the installer
-  # seeds the server into the MCP manager's global store
-  # ($DSH_HOME/@wingsky-1/dsh-mcp-manager/mcp.json,
-  # the list its panel shows), so it is available in every project without a
-  # per-project setup and can be switched off there like any other server. Its
-  # tools appear to the model as mcp__v8std__<tool>.
+  # seeds the server as a native manager row (@deepseek-ai/dsh-mcp-manager/server)
+  # in the profile patch, so it is available in every project without a
+  # per-project setup and can be switched off on the «Плагины → Коннекторы» tab
+  # like any other server. Its tools appear to the model as mcp__v8std__<tool>.
   - kind: mcp
     from: remote
     id: v8std

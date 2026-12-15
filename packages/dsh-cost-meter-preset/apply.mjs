@@ -3,9 +3,15 @@
 //
 // Плагин не принимает начальный конфиг ни из cordis-строки, ни из отдельного файла:
 // он сам создаёт его при первом запуске в `$DSH_HOME/storages/cost-meter/ledger.json`.
-// Поэтому правим единственную ветку «конфига ещё нет» — `config ?? defaultConfig()` в
-// `Ledger.load()`. У кого ledger уже лежит, у того остаются его настройки: до этой
-// строки выполнение не доходит.
+// Патч делает две вещи:
+//
+// 1. Новый профиль: `config ?? defaultConfig()` в `Ledger.load()` заменяется на
+//    `presetConfig()` — первый запуск сразу получает наш вид.
+// 2. Существующий профиль: в список `CONFIG_MIGRATIONS` плагина добавляется
+//    одноразовая миграция `dsh-1c-preset-v1`. Она применяет пресет только к тем
+//    полям Display, которые всё ещё равны дефолту плагина; настроенное пользователем
+//    не трогает. Плагин сам хранит список применённых миграций в ledger, поэтому
+//    повторно миграция не срабатывает.
 //
 // Скрипт применяется при сборке каталога (`transform:` в installer-flavor.yml) к
 // распакованному тарболу апстрима. Якорь обязан совпасть ровно один раз: если
@@ -21,7 +27,10 @@ const UPSTREAM = { name: 'dsh-cost-meter', version: '1.9.113' }
 const ANCHOR = 'new Ledger(config ?? defaultConfig(),'
 
 /** Отметка уже применённого патча: повторный прогон ничего не дописывает. */
-const MARK = '/* dsh-1c-bundle: пресет Display при первой установке */'
+const MARK = '/* dsh-1c-bundle: пресет Display при первой установке и одноразовая миграция */'
+
+/** Идентификатор миграции: попадает в ledger.migrations и блокирует повторный накат. */
+const MIGRATION_ID = 'dsh-1c-preset-v1'
 
 /**
  * Пресет: только вид интерфейса. Учёт, цены, бюджеты и ключи не трогаем.
@@ -43,6 +52,12 @@ const PRESET = {
   goQuota: { display: 'sidebar' },
   barDirections: { go: 'remaining' },
   codingPlans: { kimi: { display: 'both' } }
+}
+
+/** Пути всех листовых полей пресета: по ним миграция сравнивает и пишет значения. */
+function leafPaths(value, prefix = '') {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return [prefix]
+  return Object.entries(value).flatMap(([key, child]) => leafPaths(child, prefix === '' ? key : `${prefix}.${key}`))
 }
 
 /**
@@ -73,12 +88,16 @@ export async function apply({ root, log }) {
   if (hits !== 1) {
     throw new Error(`preset: якорь "${ANCHOR}" встретился ${hits} раз вместо одного`)
   }
+  if (!source.includes('const CONFIG_MIGRATIONS = [')) {
+    throw new Error('preset: в lib/store.js нет CONFIG_MIGRATIONS — миграцию некуда добавить')
+  }
   source = source.replace(ANCHOR, 'new Ledger(config ?? presetConfig(),')
 
   const presetLiteral = JSON.stringify(PRESET, null, 2)
     .split('\n')
     .map((line, index) => (index === 0 ? line : '  ' + line))
     .join('\n')
+  const pathsLiteral = JSON.stringify(leafPaths(PRESET))
   source +=
     `\n${MARK}\n` +
     `export function presetConfig() {\n` +
@@ -94,13 +113,52 @@ export async function apply({ root, log }) {
     `      kimi: { ...base.codingPlans?.kimi, ...preset.codingPlans.kimi }\n` +
     `    }\n` +
     `  }\n` +
-    `}\n`
+    `}\n` +
+    `\n` +
+    `const DSH_1C_PRESET_PATHS = ${pathsLiteral}\n` +
+    `function dsh1cReadPath(target, path) {\n` +
+    `  let node = target\n` +
+    `  for (const key of path.split('.')) {\n` +
+    `    if (node === null || typeof node !== 'object') return undefined\n` +
+    `    node = node[key]\n` +
+    `  }\n` +
+    `  return node\n` +
+    `}\n` +
+    `function dsh1cWritePath(target, path, value) {\n` +
+    `  const keys = path.split('.')\n` +
+    `  let node = target\n` +
+    `  for (const key of keys.slice(0, -1)) {\n` +
+    `    if (node[key] === null || typeof node[key] !== 'object' || Array.isArray(node[key])) node[key] = {}\n` +
+    `    node = node[key]\n` +
+    `  }\n` +
+    `  node[keys[keys.length - 1]] = value\n` +
+    `}\n` +
+    `// Одноразовый накат пресета на существующий ledger: только поля, равные дефолту.\n` +
+    `CONFIG_MIGRATIONS.push({\n` +
+    `  id: ${JSON.stringify(MIGRATION_ID)},\n` +
+    `  apply(cfg) {\n` +
+    `    if (cfg === null || typeof cfg !== 'object' || Array.isArray(cfg)) return\n` +
+    `    const base = defaultConfig()\n` +
+    `    const preset = presetConfig()\n` +
+    `    for (const path of DSH_1C_PRESET_PATHS) {\n` +
+    `      const baseline = dsh1cReadPath(base, path)\n` +
+    `      const current = dsh1cReadPath(cfg, path)\n` +
+    `      const normalized = current === undefined ? baseline : current\n` +
+    `      if (JSON.stringify(normalized) !== JSON.stringify(baseline)) continue\n` +
+    `      dsh1cWritePath(cfg, path, dsh1cReadPath(preset, path))\n` +
+    `    }\n` +
+    `  }\n` +
+    `})\n`
 
   writeFileSync(storePath, source)
   const check = readFileSync(storePath, 'utf8')
-  if (!check.includes('config ?? presetConfig()') || !check.includes('export function presetConfig()')) {
+  if (
+    !check.includes('config ?? presetConfig()')
+    || !check.includes('export function presetConfig()')
+    || !check.includes(`id: ${JSON.stringify(MIGRATION_ID)}`)
+  ) {
     throw new Error('preset: правка не сохранилась')
   }
-  log(`preset: включён (${Object.keys(PRESET).length} полей Display)`)
-  return { note: `Display: ${Object.keys(PRESET).join(', ')}` }
+  log(`preset: включён (${leafPaths(PRESET).length} полей Display, миграция ${MIGRATION_ID})`)
+  return { note: `Display: ${leafPaths(PRESET).join(', ')}` }
 }
