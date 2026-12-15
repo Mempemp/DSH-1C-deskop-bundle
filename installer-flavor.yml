@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-4
+version: 0.3.0-rc.1-5
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -110,6 +110,9 @@ sources:
   # validate_module по `path` больше не отказывает, по `source` не отвечает «valid» без
   # проверки имён; индекс имён собирается сам и пересобирается, когда выгрузка новее
   # базы; правила в проектах обновляются после старта плагина.
+  # 0.15.22: строки серверов плагина (1c-platform-context и rlm) пишутся в
+  # хранилище MCP-менеджера — панель «Пользовательские MCP-серверы» показывает
+  # только его; десктоп переносит эти строки в нативные строки профиля при запуске.
   # 0.15.21: служба mcpManager приходит в rlm-runner через inject плагина —
   # на голом ctx.get() она недоступна, и rlm на чистом профиле не регистрировался.
   # 0.15.20: в ядре 0.3 серверы MCP (rlm и 1c-platform-context) регистрируются
@@ -118,7 +121,7 @@ sources:
   # берёт список серверов из нативного менеджера.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#39df8f4ce5ba0075eecb952911c586b2360ae17c
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#b5bde3667b7fb707b83e1af519cca8df9ee8bc8b
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
