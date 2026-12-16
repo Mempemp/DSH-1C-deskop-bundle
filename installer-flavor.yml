@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-5
+version: 0.3.0-rc.1-6
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -110,6 +110,12 @@ sources:
   # validate_module по `path` больше не отказывает, по `source` не отвечает «valid» без
   # проверки имён; индекс имён собирается сам и пересобирается, когда выгрузка новее
   # базы; правила в проектах обновляются после старта плагина.
+  # 0.16.2: повтор записи строк после активации MCP-менеджера (1c-bsl-checks).
+  # 0.16.1: исправлена ссылка на удалённую переменную при запуске rlm.
+  # 0.16.0: MCP-серверы плагина (rlm, 1c-platform-context, 1c-bsl-checks, 1c-naparnik)
+  # создаются и обновляются строками профиля @deepseek-ai/dsh-mcp-manager/server
+  # через штатный ConfigEditor; старый mcp.json и ctx.mcpManager.register() не
+  # используются. Строки видны и переключаются во вкладке «Коннекторы».
   # 0.15.22: строки серверов плагина (1c-platform-context и rlm) пишутся в
   # хранилище MCP-менеджера — панель «Пользовательские MCP-серверы» показывает
   # только его; десктоп переносит эти строки в нативные строки профиля при запуске.
@@ -121,7 +127,7 @@ sources:
   # берёт список серверов из нативного менеджера.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#b5bde3667b7fb707b83e1af519cca8df9ee8bc8b
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#ca8f8e339a181b4f28a9be176c31ca5364d81c4b
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -211,7 +217,7 @@ sources:
   # названное моделью значение не перебивает. База 2.2.1 открывается без миграции.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/dsh-engram-memory.git#6863d1c5c6abc014093764a2cd85cacd03e29275
+    url: https://github.com/Mempemp/dsh-engram-memory.git#944c44c28a4934ef9d440ee6639d802af8bbc604
 
   # Редактура русского текста: навык humanizer-ru (MIT, Ilya Utov) с каталогом
   # оборотов, сканером и режимами правки. Ставится своим бандлом из npm: в пакете
