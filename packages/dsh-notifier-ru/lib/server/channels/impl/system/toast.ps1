@@ -56,7 +56,7 @@ try {
   } else {
     $gotoScript = Join-Path $serverDir "goto.ps1"
     $psExe = Join-Path $PSHome "powershell.exe"
-    $protoTarget = "`"$psExe`" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$gotoScript`" -Url `"%1`""
+    $protoTarget = "`"$psExe`" -NoProfile -NonInteractive -WindowStyle Hidden -File `"$gotoScript`" -Url `"%1`""
   }
   $null = (New-Item -Path "HKCU:\SOFTWARE\Classes\dsh-notify" -Force).SetValue("URL Protocol", "", "String")
   $protoCmd = New-Item -Path "HKCU:\SOFTWARE\Classes\dsh-notify\shell\open\command" -Force

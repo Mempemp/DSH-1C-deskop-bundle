@@ -9670,8 +9670,6 @@ function buildSystemCommand(probe, title, message, options) {
       "powershell",
       "-NoProfile",
       "-NonInteractive",
-      "-ExecutionPolicy",
-      "Bypass",
       "-File",
       options.toastScript,
       "-Payload",
@@ -9698,34 +9696,9 @@ function buildSoundCommands(probe, file) {
   if (probe.platform === "darwin")
     return [{ command: ["afplay", file] }];
   if (probe.platform === "win32") {
-    const pathData = Buffer.from(file, "utf8").toString("base64");
-    const script = [
-      "$ErrorActionPreference = 'Stop'",
-      "try {",
-      `  $p = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${pathData}'))`,
-      "  $player = New-Object System.Media.SoundPlayer $p",
-      "  $player.Load()",
-      "  $player.PlaySync()",
-      "  exit 0",
-      "} catch {",
-      "  [Console]::Error.WriteLine($_.Exception.Message)",
-      "  exit 1",
-      "}"
-    ].join("\n");
-    const encodedScript = Buffer.from(script, "utf16le").toString("base64");
-    return [
-      {
-        command: [
-          "powershell",
-          "-NoProfile",
-          "-NonInteractive",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-EncodedCommand",
-          encodedScript
-        ]
-      }
-    ];
+    const quotedFile = file.replace(/'/gu, "''");
+    const script = "$ErrorActionPreference = 'Stop'; try { $player = New-Object System.Media.SoundPlayer '" + quotedFile + "'; $player.Load(); $player.PlaySync(); exit 0 } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }";
+    return [{ command: ["powershell", "-NoProfile", "-NonInteractive", "-Command", script] }];
   }
   return probe.players.map((bin) => playerSpec(bin)).filter((player) => player !== void 0).map((player) => ({ command: [player.bin, ...player.fileArgs(file)], player }));
 }

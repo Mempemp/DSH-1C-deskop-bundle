@@ -170,6 +170,59 @@ export const HOST_DELTAS = [
       '    }\n' +
       '    if (!probe.toastScriptAvailable)\n' +
       '      return [];\n'
+  ],
+  // 20. Фолбэк тоста без helper'а: без -ExecutionPolicy Bypass (поведенческий
+  //     детект антивируса). Локальный toast.ps1 работает и при обычной политике.
+  [
+    '      "powershell",\n' +
+      '      "-NoProfile",\n' +
+      '      "-NonInteractive",\n' +
+      '      "-ExecutionPolicy",\n' +
+      '      "Bypass",\n' +
+      '      "-File",\n',
+    '      "powershell",\n' +
+      '      "-NoProfile",\n' +
+      '      "-NonInteractive",\n' +
+      '      "-File",\n'
+  ],
+  // 21. Звук Windows: вместо -EncodedCommand с base64-скриптом — обычная
+  //     команда с путём к файлу (кавычки экранируются для PowerShell).
+  [
+    '  if (probe.platform === "win32") {\n' +
+      '    const pathData = Buffer.from(file, "utf8").toString("base64");\n' +
+      '    const script = [\n' +
+      '      "$ErrorActionPreference = \'Stop\'",\n' +
+      '      "try {",\n' +
+      '      `  $p = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(\'${pathData}\'))`,\n' +
+      '      "  $player = New-Object System.Media.SoundPlayer $p",\n' +
+      '      "  $player.Load()",\n' +
+      '      "  $player.PlaySync()",\n' +
+      '      "  exit 0",\n' +
+      '      "} catch {",\n' +
+      '      "  [Console]::Error.WriteLine($_.Exception.Message)",\n' +
+      '      "  exit 1",\n' +
+      '      "}"\n' +
+      '    ].join("\\n");\n' +
+      '    const encodedScript = Buffer.from(script, "utf16le").toString("base64");\n' +
+      '    return [\n' +
+      '      {\n' +
+      '        command: [\n' +
+      '          "powershell",\n' +
+      '          "-NoProfile",\n' +
+      '          "-NonInteractive",\n' +
+      '          "-ExecutionPolicy",\n' +
+      '          "Bypass",\n' +
+      '          "-EncodedCommand",\n' +
+      '          encodedScript\n' +
+      '        ]\n' +
+      '      }\n' +
+      '    ];\n' +
+      '  }',
+    '  if (probe.platform === "win32") {\n' +
+      '    const quotedFile = file.replace(/\'/gu, "\'\'");\n' +
+      '    const script = "$ErrorActionPreference = \'Stop\'; try { $player = New-Object System.Media.SoundPlayer \'" + quotedFile + "\'; $player.Load(); $player.PlaySync(); exit 0 } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }";\n' +
+      '    return [{ command: ["powershell", "-NoProfile", "-NonInteractive", "-Command", script] }];\n' +
+      '  }'
   ]
 ];
 
@@ -273,7 +326,7 @@ export const TOAST_DELTAS = [
       '  } else {\n' +
       '    $gotoScript = Join-Path $serverDir "goto.ps1"\n' +
       '    $psExe = Join-Path $PSHome "powershell.exe"\n' +
-      '    $protoTarget = "`"$psExe`" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$gotoScript`" -Url `"%1`""\n' +
+      '    $protoTarget = "`"$psExe`" -NoProfile -NonInteractive -WindowStyle Hidden -File `"$gotoScript`" -Url `"%1`""\n' +
       '  }\n' +
       '  $null = (New-Item -Path "HKCU:\\SOFTWARE\\Classes\\dsh-notify" -Force).SetValue("URL Protocol", "", "String")\n' +
       '  $protoCmd = New-Item -Path "HKCU:\\SOFTWARE\\Classes\\dsh-notify\\shell\\open\\command" -Force\n' +

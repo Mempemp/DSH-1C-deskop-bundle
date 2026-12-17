@@ -40,6 +40,7 @@ wingsky-1, MIT, версия 0.2.11). Спасибо автору за плаг�
 | Вид плашки в окне | светлая карточка с эмодзи 🔔 | поверхность тоста DSH: `--dsw-alias-toast-*`, радиус 16, тень lv3, подпись 14/22, SVG-значок по виду события |
 | Клик по плашке в окне | закрывает плашку | закрывает и открывает сессию уведомления |
 | Системный тост + окно | два уведомления на одно событие | окно остаётся только ради звука: `playOnly`, тихий кадр |
+| Запуск PowerShell на Windows | тост: `-ExecutionPolicy Bypass -File`; звук: `-ExecutionPolicy Bypass -EncodedCommand` | без `-EncodedCommand` и `-ExecutionPolicy Bypass`: звук — `powershell -Command` с путём к файлу, фолбэк тоста и протокол — `-File` без обхода политики |
 | Объявленный пир `@deepseek-ai/cordis` | зависит от выпуска: у 0.2.11 — точная `4.1.0` | диапазон `^4.0.4` |
 | Пиры `@deepseek-ai/dsh-*` | точная `0.2.2-rc.1` | `^0.2.2-rc.1` |
 
@@ -106,7 +107,9 @@ lib/                    собранный пакет (правится толь
 и без PowerShell — работает под политиками AppLocker и WDAC. Helper сам регистрирует в HKCU и AUMID
 `DSH.dsh-notifier`, и протокол `dsh-notify://` на себя. Если exe нет (старая
 установка), `buildSystemCommand` молча откатывается на апстримный PowerShell
-путь: `toast.ps1` + [lib/server/goto.ps1](lib/server/goto.ps1). Пересборка exe
+путь: `toast.ps1` + [lib/server/goto.ps1](lib/server/goto.ps1) без
+`-ExecutionPolicy Bypass`: при политике запуска `Restricted` этот фолбэк не
+сработает, основной путь (helper exe) от политики не зависит. Пересборка exe
 требует обновить `HELPER_SHA256` в `tools/localize.mjs` — `--check` следит.
 
 Собрать заново:

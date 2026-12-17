@@ -48,7 +48,7 @@ export const COPIED_FILES = ['lib/THIRD-PARTY-LICENSES']
 // запасной dsh://open. Апстримный файл проверяется по UPSTREAM_SHA256 до
 // дельты, результат — по TOAST_PATCHED_SHA256 после неё.
 export const TOAST_PS1 = 'lib/server/channels/impl/system/toast.ps1'
-export const TOAST_PATCHED_SHA256 = 'a75e9f7d619123015985785297f319bb9ff3659253417bee57154eb3fd0674fa'
+export const TOAST_PATCHED_SHA256 = 'fdb99eb25f43297ed2fc7d59701b2f43aaaeb428af20bbf9bcea39c959bafd0c'
 // goto.ps1 — наш helper протокола dsh-notify:// (источник: tools/goto.ps1).
 export const GOTO_PS1 = 'lib/server/goto.ps1'
 // dsh-notify-helper.exe — нативная замена toast.ps1 + goto.ps1 (без PowerShell):

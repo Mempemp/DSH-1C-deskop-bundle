@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-1
+version: 0.3.0-rc.1-2
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -229,6 +229,16 @@ sources:
   - kind: plugin
     from: npm
     spec: "humanizer-ru@3.34.0"
+
+  # Навык windows-antivirus-safe и короткое правило в системном промпте: на
+  # управляемых машинах Касперский по поведению удаляет DSH, когда агент пишет и
+  # запускает скрипты, а исключения настроить нельзя. Навык смонтирован отдельным
+  # экземпляром dsh-skill-filesystem на папку skills/ пакета (как у humanizer-ru),
+  # правило в промпт добавляет хост-плагин. Пин по коммиту, как у остальных наших;
+  # живая установка в приложении на момент добавления не проверялась.
+  - kind: plugin
+    from: git
+    url: https://github.com/Mempemp/dsh-windows-antivirus-safe.git#dc78816d30265f2795f646f4efad81227aac0cf2
 
   # Расходы и лимиты: стоимость ответа, итоги за день и месяц, балансы провайдеров
   # и остатки Coding Plan — своей панелью в окне (MIT, Han-1413141). Данные и

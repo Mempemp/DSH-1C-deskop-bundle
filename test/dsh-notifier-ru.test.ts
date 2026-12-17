@@ -85,6 +85,18 @@ describe('dsh-notifier-ru: русская редакция плагина уве
     expect(rendered.kinds.done?.body).toContain('Заняло: 1 ч 2 мин 5 с')
   })
 
+  it('запускает PowerShell без -EncodedCommand и -ExecutionPolicy Bypass', () => {
+    const host = readFileSync(path.join(packageRoot, 'lib', 'index.js'), 'utf8')
+    const toast = readFileSync(path.join(packageRoot, 'lib', 'server', 'channels', 'impl', 'system', 'toast.ps1'), 'utf8')
+    const goto = readFileSync(path.join(packageRoot, 'lib', 'server', 'goto.ps1'), 'utf8')
+
+    expect(host).not.toMatch(/-EncodedCommand|ExecutionPolicy|utf16le/)
+    expect(toast).not.toMatch(/ExecutionPolicy/i)
+    expect(goto).not.toMatch(/ExecutionPolicy/i)
+    expect(host).toContain('"-Command", script')
+    expect(toast).toContain('-File `"$gotoScript`" -Url `"%1`""')
+  })
+
   it('едет в сборке как локальный компонент с русской локалью в клиенте', async () => {
     const flavor = parseYaml(await readFile(path.join(projectRoot, 'installer-flavor.yml'), 'utf8')) as {
       sources: { kind?: string; from?: string; path?: string }[]
