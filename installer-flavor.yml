@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-2
+version: 0.3.0-rc.1-3
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -125,9 +125,12 @@ sources:
   # через ctx.mcpManager.register() на время жизни плагина — строка в mcp.json
   # старого менеджера больше не пишется, перезапуск для rlm не нужен; визард
   # берёт список серверов из нативного менеджера.
+  # 0.17.0: навыки печатных форм MXL из cc-1c-skills (mxl-info, mxl-decompile,
+  # mxl-compile, mxl-validate, template-add) со скриптами раскладываются при
+  # разворачивании правил в проект в `.dsh/skills/`.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#ca8f8e339a181b4f28a9be176c31ca5364d81c4b
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#0b46522f5315aa448cbe3bc924712aebc892e766
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -150,9 +153,12 @@ sources:
   # контекстное меню сокращено, подсказки над кодом оформлены как сообщения DSH.
   # v0.10.1: вкладки как в VS Code, хлебные крошки и панель просмотра под крошками;
   # пиры и роуты те же (проверено на 0.10.1 — `^0.1.0-rc.6 || ^0.2.0-rc.1`).
+  # 0.10.4: новый файл добавляется в индекс из интерфейса — панель «файл ещё не
+  # в git · «Просмотрено» добавит в индекс», «Убрать из индекса», кнопка
+  # «В индекс» в плашке нового файла; «Всё просмотрено в индекс» берёт и новые.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#25e6f06717d5ac4feb0d23998e4c8a97b35e3c88
+    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#44c37b052198f73963f7fd477abdbeb1defeb4a9
     path: dsh-bsl-editor
   # Russian localization for the web UI. Pinned exactly for the same reason as
   # the market above: the offline seed must stay reproducible, and a floating
@@ -236,9 +242,10 @@ sources:
   # экземпляром dsh-skill-filesystem на папку skills/ пакета (как у humanizer-ru),
   # правило в промпт добавляет хост-плагин. Пин по коммиту, как у остальных наших;
   # живая установка в приложении на момент добавления не проверялась.
+  # 0.1.1: описание в карточке и README — одна строка без предыстории.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/dsh-windows-antivirus-safe.git#dc78816d30265f2795f646f4efad81227aac0cf2
+    url: https://github.com/Mempemp/dsh-windows-antivirus-safe.git#0bdaaa3bf0ba18cd13bab50d814b910d319626df
 
   # Расходы и лимиты: стоимость ответа, итоги за день и месяц, балансы провайдеров
   # и остатки Coding Plan — своей панелью в окне (MIT, Han-1413141). Данные и
