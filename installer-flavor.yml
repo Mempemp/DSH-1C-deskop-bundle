@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-3
+version: 0.3.0-rc.1-4
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -128,9 +128,11 @@ sources:
   # 0.17.0: навыки печатных форм MXL из cc-1c-skills (mxl-info, mxl-decompile,
   # mxl-compile, mxl-validate, template-add) со скриптами раскладываются при
   # разворачивании правил в проект в `.dsh/skills/`.
+  # 0.17.1: интеграция RLM без реестра движка и паролей — агент работает по пути
+  # (`rlm_start(path=...)`, дальше `session_id`); плейбук find.md и README обновлены.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#0b46522f5315aa448cbe3bc924712aebc892e766
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#73426c963d0a1735784ead47fd523b4643b0121c
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
