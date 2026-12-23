@@ -130,9 +130,12 @@ sources:
   # разворачивании правил в проект в `.dsh/skills/`.
   # 0.17.1: интеграция RLM без реестра движка и паролей — агент работает по пути
   # (`rlm_start(path=...)`, дальше `session_id`); плейбук find.md и README обновлены.
+  # 0.17.2: 1c-platform-context — разбор config.toml по маркерам MANAGED_BEGIN/END,
+  # дубли [[symbol_sources]] не накапливаются; ошибка старта bsl-context-rs видна
+  # в state.error и logs/plugin-start.log.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#73426c963d0a1735784ead47fd523b4643b0121c
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#79f409c7ed648ec2fbd6292b3c32ccb0a8d6025b
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -158,9 +161,13 @@ sources:
   # 0.10.4: новый файл добавляется в индекс из интерфейса — панель «файл ещё не
   # в git · «Просмотрено» добавит в индекс», «Убрать из индекса», кнопка
   # «В индекс» в плашке нового файла; «Всё просмотрено в индекс» берёт и новые.
+  # 0.10.5: «Всё просмотрено в индекс» берёт новые файлы и во вложенном
+  # воркспейсе (пути git status переводятся к корню воркспейса, кэш статусов с
+  # поколением); для нового файла одно действие — «✔ Просмотрено» в панели под
+  # крошками, плашка «новый файл / В индекс» убрана.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#44c37b052198f73963f7fd477abdbeb1defeb4a9
+    url: https://github.com/Mempemp/DSH-CodeEditor_BSL.git#814e01f0d080c54ca324e14d65d777e8f4829227
     path: dsh-bsl-editor
   # Russian localization for the web UI. Pinned exactly for the same reason as
   # the market above: the offline seed must stay reproducible, and a floating
