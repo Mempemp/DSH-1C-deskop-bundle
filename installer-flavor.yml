@@ -133,9 +133,13 @@ sources:
   # 0.17.2: 1c-platform-context — разбор config.toml по маркерам MANAGED_BEGIN/END,
   # дубли [[symbol_sources]] не накапливаются; ошибка старта bsl-context-rs видна
   # в state.error и logs/plugin-start.log.
+  # 0.17.3: bsl-context-rs 0.26.0, bsl-analyzer 0.4.10 (231 правило).
+  # 0.17.4: поставленный rlm из .dsh\rlm-tools-bsl\bin важнее ~/.local/bin и PATH
+  # (старый uv-пакет 1.47.0 больше не перехватывает запуск); дубли MCP-строк
+  # (insert + override) сворачиваются в одну.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#bec3f71c70b598e019443e0ed63a65348ad245bf
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#423d84fd506f91f954dc5100f7f6c5eb1f2df6ff
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
