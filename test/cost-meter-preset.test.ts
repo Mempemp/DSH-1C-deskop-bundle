@@ -35,7 +35,7 @@ export class Ledger {
 async function fixture(): Promise<{ root: string; store: string }> {
   const root = mkdtempSync(join(tmpdir(), 'dsh-cost-preset-'))
   mkdirSync(join(root, 'lib'), { recursive: true })
-  writeFileSync(join(root, 'package.json'), `${JSON.stringify({ name: 'dsh-cost-meter', version: '1.9.113', type: 'module' })}\n`)
+  writeFileSync(join(root, 'package.json'), `${JSON.stringify({ name: 'dsh-cost-meter', version: '1.9.120', type: 'module' })}\n`)
   writeFileSync(join(root, 'lib', 'store.js'), FAKE_STORE)
   return { root, store: join(root, 'lib', 'store.js') }
 }
@@ -85,8 +85,8 @@ describe('cost-meter preset transform', () => {
     writeFileSync(store, FAKE_STORE)
     const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
     expect(existsSync(store)).toBe(true)
-    manifest.version = '1.9.114'
+    manifest.version = '1.9.121'
     writeFileSync(join(root, 'package.json'), `${JSON.stringify(manifest)}\n`)
-    await expect(apply({ root, log: () => {} })).rejects.toThrow(/1\.9\.114/)
+    await expect(apply({ root, log: () => {} })).rejects.toThrow(/1\.9\.121/)
   })
 })

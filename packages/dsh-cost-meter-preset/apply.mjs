@@ -21,7 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Пакет и версия, для которых написан патч. */
-const UPSTREAM = { name: 'dsh-cost-meter', version: '1.9.113' }
+const UPSTREAM = { name: 'dsh-cost-meter', version: '1.9.120' }
 
 /** Строка, создающая конфиг при отсутствии ledger: единственное место патча. */
 const ANCHOR = 'new Ledger(config ?? defaultConfig(),'

@@ -15,7 +15,7 @@
 # from: remote, where the URL is the whole source — nothing to download or pack,
 # so the catalog only carries the row the first-run seed mounts.
 name: DSH Desktop
-version: 0.3.0-rc.1-2
+version: 0.3.0-rc.4-1
 
 # Плагины, которые каталог больше не поставляет. Профиль, обновлённый с прошлой сборки,
 # продолжает их грузить иначе: они владеют теми же /rlm/*, что и движок внутри
@@ -35,7 +35,7 @@ sources:
   # ядром 0.3.0-rc.1.
   - kind: plugin
     from: npm
-    spec: "@deepseek-ai/dsh-client-ui-connectors@0.3.0-rc.1"
+    spec: "@deepseek-ai/dsh-client-ui-connectors@0.3.0-rc.4"
   # Web search for the model. From npm rather than from the git tree: `./dist` is
   # a build artifact the repository does not commit, so packing #main produced a
   # plugin whose `bin` entry (`./dist/main.js`) did not exist — the tool started
@@ -50,7 +50,7 @@ sources:
   # ядра сборки. Ветка 0.34 пока только в alpha, поэтому не берём.
   - kind: plugin
     from: git
-    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#4306b053bee98a5e6c5ea6285a4d697adea4f28d
+    url: https://github.com/omdsh-dev/DSH-better-sidebar.git#3116c5f34f2a6d439efc7deca474c8474c7b0f9a
   # Pinned by commit (v0.4.21, `@linxin666/dsh-client-ui-skill-explorer` 0.4.21;
   # было 0.4.16). Its host peer is `>=0.2.2-rc.3` — the same statement as the
   # sidebar above: the release is built against the core line this bundle carries,
@@ -60,7 +60,7 @@ sources:
   # исчезла бы. Обновлять только вместе с ядром линии 0.2.3.
   - kind: plugin
     from: git
-    url: https://github.com/zhu1090093659/dsh-web.git#20e027690674fe3aa8526da060dcd77600db4e83
+    url: https://github.com/zhu1090093659/dsh-web.git#200402da6cd9c9819683038d5814bb141e42b7ad
     path: packages/dsh-skill-explorer
   # From npm, not from the git tree, for the same reason as modsearch below:
   # `integrations/deepseek-harness/skills` is in that directory's .gitignore and
@@ -135,7 +135,7 @@ sources:
   # в state.error и logs/plugin-start.log.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#79f409c7ed648ec2fbd6292b3c32ccb0a8d6025b
+    url: https://github.com/Mempemp/DSH-1CProjectProperties.git#bec3f71c70b598e019443e0ed63a65348ad245bf
     path: dsh-1c-project-properties
   # v0.8.1: «не git-репозиторий» — состояние папки, а не отказ git; последняя
   # ошибка привязана к папке проекта и не видна в настройках другого проекта.
@@ -178,7 +178,7 @@ sources:
   # молча откатывается на английский (references/shell-ui-locale.md).
   - kind: plugin
     from: npm
-    spec: "@goodandready/dsh-russian-lang@0.4.51"
+    spec: "@goodandready/dsh-russian-lang@0.4.57"
   # Русские уведомления: наш компонент сборки, а не установка из маркета. Апстрим
   # (@wingsky-1/dsh-notifier 0.2.11, автор тот же, что у mcp-manager и market) отдаёт
   # текст уведомлений и страницу настроек только на китайском и английском, выбора
@@ -232,7 +232,7 @@ sources:
   # названное моделью значение не перебивает. База 2.2.1 открывается без миграции.
   - kind: plugin
     from: git
-    url: https://github.com/Mempemp/dsh-engram-memory.git#944c44c28a4934ef9d440ee6639d802af8bbc604
+    url: https://github.com/Mempemp/dsh-engram-memory.git#d94e51e8e19bbee64fe5ae065292ee403fa33978
 
   # Редактура русского текста: навык humanizer-ru (MIT, Ilya Utov) с каталогом
   # оборотов, сканером и режимами правки. Ставится своим бандлом из npm: в пакете
@@ -268,7 +268,7 @@ sources:
   # обязан упасть, если апстрим поменял якорь в lib/store.js.
   - kind: plugin
     from: npm
-    spec: "dsh-cost-meter@1.9.113"
+    spec: "dsh-cost-meter@1.9.120"
     transform: packages/dsh-cost-meter-preset/apply.mjs
 
   # Git для 1С-редактора (dsh-bsl-editor): без него не работают диффы, индикаторы
@@ -291,16 +291,16 @@ sources:
   # $DSH_HOME/bsl-analyzer/bsl-analyzer-app-windows-amd64.exe, плагин проверяет sha256
   # и берёт оттуда — вместо прежней кнопки «Скачать» на 76 МБ. Версия закреплена:
   # набор правил в плагине — снимок именно этого движка.
-  # Версия совпадает с пином плагина: dsh-1c-project-properties держит движок у себя
-  # (0.4.7, sha256 15487b17…, 81 305 088 байт) и файл с другим хешем отвергает, после чего
+  # Версия совпадает с пином плагина: dsh-1c-project-properties 0.17.3 держит движок у себя
+  # (0.4.10, sha256 91e2a53b…, 88 620 544 байт) и файл с другим хешем отвергает, после чего
   # анализатор докачивается из сети. Каталог правил в плагине — снимок этого же движка
-  # (228 правил), поэтому обновлять движок и плагин можно только вместе.
+  # (231 правило, «Рекомендуемый» 220), поэтому обновлять движок и плагин можно только вместе.
   - kind: tool
     from: remote
     id: bsl-analyzer
     name: bsl-analyzer
-    version: 0.4.7
-    url: https://github.com/itrous/bsl-analyzer/releases/download/v0.4.7/bsl-analyzer-app-windows-amd64.exe
+    version: 0.4.10
+    url: https://github.com/itrous/bsl-analyzer/releases/download/v0.4.10/bsl-analyzer-app-windows-amd64.exe
 
   # uv ставит Python-инструменты при первой раскатке каталога. Нужен потому, что часть
   # возможностей 1С — Python-пакеты, а не бинарники: у rlm-bsl-index (индекс кода) отдельного
@@ -310,12 +310,14 @@ sources:
   # Проверка после установки: $DSH_HOME/rlm-tools-bsl/bin/rlm-bsl-index.exe
   # 0.13.12 (было 0.13.8) закрывает GHSA-vjvj-3m3f-fgmm; с 0.13.10 управляемый
   # Python несёт SQLite 3.54.1, поэтому поднимать только парой с rlm-tools-bsl 1.53.0.
+  # 0.13.17 — патч-линия 0.13 без смены поведения (0.14.0 вышел с ломающими изменениями
+  # кэша, его сюда не берём).
   - kind: tool
     from: remote
     id: uv
     name: uv
-    version: 0.13.12
-    url: https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip
+    version: 0.13.17
+    url: https://github.com/astral-sh/uv/releases/download/0.13.17/uv-x86_64-pc-windows-msvc.zip
   # Ставится тем же uv в $DSH_HOME/rlm-tools-bsl/{tool,bin,python} — ровно туда, где плагин
   # dsh-rlm-tools-bsl ищет команду индекса, поэтому сам он уже ничего не докачивает.
   # 1.53.0 (было 1.51.0) — шесть MCP-инструментов и их схемы те же, `tools/list` сверен по
